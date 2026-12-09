@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>平星原 · 诗集 — 池艺 / 彭宇程</title>
+  <meta name="description" content="《平星原》The Poems of Pingxingyuan，池艺著。收录二〇二一年四月至二〇二六年十一月诗九十七首，依诗作日期编次，分六辑。">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* ---------- 诗集阅读页专属 ---------- */
+    body { overflow: hidden; }
+    .poem-wrap {
+      height: calc(100vh - 3.2rem);
+      display: flex; flex-direction: column; align-items: center;
+      padding: 1.2rem 1rem 0.8rem;
+    }
+    .book-stage {
+      flex: 1; width: 100%;
+      display: flex; align-items: center; justify-content: center;
+      perspective: 2600px;
+      min-height: 0;
+    }
+    .book {
+      position: relative;
+      width: var(--bw); height: var(--bh);
+      transform-style: preserve-3d;
+      cursor: pointer;
+      user-select: none;
+    }
+    .panel, .leaf {
+      position: absolute; top: 0;
+      width: var(--pw); height: 100%;
+    }
+    .panel { overflow: hidden; }
+    .panel.left  { left: 0; }
+    .panel.right { left: 50%; }
+    /* 书页质感 */
+    .page-face {
+      width: 100%; height: 100%;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      overflow: hidden;
+      position: relative;
+      display: flex; flex-direction: column;
+    }
+    .panel.left  .page-face { box-shadow: inset -14px 0 22px -18px rgba(0,0,0,.5); border-right: none; }
+    .panel.right .page-face { box-shadow: inset 14px 0 22px -18px rgba(0,0,0,.5); border-left: none; }
+    /* 中缝 */
+    .book.spread .panel.right .page-face::before,
+    .leaf .face.front::before {
+      content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 14px;
+      background: linear-gradient(to right, rgba(0,0,0,.16), transparent);
+      pointer-events: none;
+    }
+    .book.spread .panel.left .page-face::before {
+      content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 14px;
+      background: linear-gradient(to left, rgba(0,0,0,.16), transparent);
+      pointer-events: none;
+    }
+    /* 翻页叶 */
+    .leaf {
+      left: 50%;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      transition: transform 0.62s cubic-bezier(0.42, 0.1, 0.28, 1);
+      z-index: 30;
+    }
+    .leaf.flipped { transform: rotateY(-180deg); }
+    .leaf .face {
+      position: absolute; inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .leaf .face.front { box-shadow: inset 14px 0 22px -18px rgba(0,0,0,.5); }
+    .leaf .face.back  { transform: rotateY(180deg); box-shadow: inset -14px 0 22px -18px rgba(0,0,0,.5); }
+    /* 书页内容版式 */
+    .pcontent {
+      flex: 1; display: flex; flex-direction: column;
+      padding: 2.1rem 1.7rem 1.4rem;
+      min-height: 0;
+      font-size: 0.92rem;
+      overflow-y: auto;
+    }
+    .pcontent.center { align-items: center; justify-content: center; text-align: center; }
+    .pnum {
+      padding: 0 1.7rem 0.7rem;
+      text-align: center;
+      font-family: var(--sans);
+      font-size: 0.68rem; letter-spacing: 0.18em;
+      color: var(--soft); opacity: 0.75;
+    }
+    .pg-date { font-family: 'KaiTi', 'STKaiti', var(--serif); font-size: 0.8rem; color: var(--soft); margin-bottom: 0.55rem; }
+    .pg-title { font-size: 1.16rem; font-weight: 600; letter-spacing: 0.08em; margin-bottom: 0.9rem; }
+    .pg-body { color: var(--ink); line-height: 2.05; }
+    .pg-body p { margin: 0; min-height: 2.05em; }
+    .pg-body p.gap { min-height: 1.1em; }
+    .pg-vol {
+      font-size: 1.5rem; font-weight: 600; letter-spacing: 0.35em; text-indent: 0.35em;
+      margin-bottom: 0.7rem;
+    }
+    .pg-vol-year { font-size: 1rem; color: var(--soft); font-style: italic; letter-spacing: 0.1em; }
+    .pg-orn { width: 7px; height: 7px; background: var(--accent); transform: rotate(45deg); opacity: 0.55; margin: 0 auto 1.4rem; }
+    .pg-cov-img { width: 100%; height: 100%; object-fit: cover; display: block; background: #161412; }
+    .pg-t-big { font-size: 1.9rem; font-weight: 700; letter-spacing: 0.42em; text-indent: 0.42em; color: var(--ink); }
+    .pg-t-en { font-family: var(--serif); font-size: 0.82rem; letter-spacing: 0.12em; color: var(--soft); margin-top: 0.9rem; }
+    .pg-t-author { margin-top: 1.6rem; font-size: 0.95rem; letter-spacing: 0.3em; text-indent: 0.3em; color: var(--ink); }
+    .pg-epigraph { font-style: italic; color: var(--ink); line-height: 2.2; font-size: 1rem; }
+    .pg-epinote { margin-top: 1.6rem; font-size: 0.74rem; color: var(--soft); letter-spacing: 0.08em; }
+    .pg-colophon { font-size: 0.82rem; color: var(--soft); line-height: 2.3; }
+    /* 控制条 */
+    .book-ctl {
+      display: flex; align-items: center; justify-content: center;
+      gap: 1rem; flex-wrap: wrap;
+      padding: 0.85rem 1rem 0.4rem;
+    }
+    .ctl-arrow {
+      font-family: var(--serif);
+      background: none; border: 1px solid var(--hairline); border-radius: 2px;
+      color: var(--ink); width: 42px; height: 32px;
+      font-size: 1rem; cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .ctl-arrow:hover:not(:disabled) { color: var(--accent); border-color: var(--accent); }
+    .ctl-arrow:disabled { opacity: 0.35; cursor: default; }
+    .ctl-ind {
+      font-family: var(--sans);
+      font-size: 0.76rem; letter-spacing: 0.1em;
+      color: var(--soft);
+      min-width: 9.5rem; text-align: center;
+    }
+    .ctl-vol {
+      font-family: var(--sans);
+      font-size: 0.76rem; color: var(--soft);
+      background: var(--surface); border: 1px solid var(--hairline); border-radius: 2px;
+      padding: 0.3rem 0.5rem;
+      max-width: 13rem;
+    }
+    .poem-hint {
+      text-align: center;
+      font-size: 0.72rem; color: var(--soft); opacity: 0.8;
+      letter-spacing: 0.06em;
+      padding-bottom: 0.5rem;
+    }
+    .poem-head {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
+      padding: 1.1rem 1.6rem 0.2rem;
+      max-width: 1080px; margin: 0 auto; width: 100%;
+    }
+    .poem-head .p-title { font-size: 1.25rem; font-weight: 600; letter-spacing: 0.12em; color: var(--ink); }
+    .poem-head .p-sub { font-size: 0.78rem; color: var(--soft); font-style: italic; text-align: right; }
+    @media (max-width: 999px) {
+      .poem-wrap { padding: 0.8rem 0.6rem 0.5rem; }
+      .pcontent { padding: 1.7rem 1.35rem 1.2rem; }
+      .poem-head { padding: 0.9rem 1rem 0.1rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">← <span class="back-label">Home</span></a>
+      <div class="topbar-actions">
+        <button class="ctl-btn" id="theme-btn" type="button" aria-label="切换明暗主题">
+          <svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.4" fill="none" stroke="currentColor" stroke-width="1.6"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M18.8 5.2l-1.7 1.7M6.9 17.1l-1.7 1.7"/></g></svg>
+          <svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.5A8.3 8.3 0 0 1 9.5 3.8a8.3 8.3 0 1 0 10.7 10.7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="poem-head">
+    <p class="p-title">《平星原》</p>
+    <p class="p-sub">
+      <span class="lzh">池艺 著 · 收录二〇二一年四月至二〇二六年十一月诗九十七首</span>
+      <span class="len">The Poems of Pingxingyuan, by Chi Yi · 97 poems, Apr 2021 – Nov 2026</span>
+    </p>
+  </div>
+
+  <div class="poem-wrap">
+    <div class="book-stage">
+      <div class="book" id="book" role="region" aria-label="诗集书页">
+        <div class="panel left" id="panel-left"></div>
+        <div class="panel right" id="panel-right"></div>
+      </div>
+    </div>
+    <div class="book-ctl">
+      <button class="ctl-arrow" id="btn-prev" type="button" aria-label="上一页">‹</button>
+      <span class="ctl-ind" id="page-ind"></span>
+      <button class="ctl-arrow" id="btn-next" type="button" aria-label="下一页">›</button>
+      <select class="ctl-vol" id="vol-jump" aria-label="跳转到辑"></select>
+    </div>
+    <p class="poem-hint">
+      <span class="lzh">点击书页左右半区或使用 ← → 方向键翻页</span>
+      <span class="len">Click either half of the book or use ← → keys to flip pages</span>
+    </p>
+  </div>
+
+  <script src="js/poems-data.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var root = document.documentElement;
+    var params = new URLSearchParams(location.search);
+    var saved = null;
+    try { saved = localStorage.getItem('pref-theme'); } catch (e) {}
+    root.setAttribute('data-theme', params.get('theme') || saved || 'dark');
+    var themeBtn = document.getElementById('theme-btn');
+    if (themeBtn) themeBtn.addEventListener('click', function () {
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('pref-theme', next); } catch (e) {}
+    });
+
+    var D = window.PINGXINGYUAN;
+    var pages = [];
+    function push(type, data) { pages.push(Object.assign({ type: type }, data || {})); }
+    push('cover');
+    push('title');
+    push('epigraph');
+    push('colophon');
+    var volPageIndex = {};
+    D.volumes.forEach(function (v) {
+      volPageIndex[v] = pages.length;
+      push('divider', { vol: v });
+      D.poems.forEach(function (p) {
+        if (p.vol === v) push('poem', p);
+      });
+    });
+    push('end');
+    var TOTAL = pages.length;
+
+    var book = document.getElementById('book');
+    var pl = document.getElementById('panel-left');
+    var pr = document.getElementById('panel-right');
+    var ind = document.getElementById('page-ind');
+    var prevBtn = document.getElementById('btn-prev');
+    var nextBtn = document.getElementById('btn-next');
+    var volJump = document.getElementById('vol-jump');
+    var singleMode = window.innerWidth < 1000;
+    var f = 0;          // 已翻过的张数（对页模式）
+    var pp = 0;         // 当前页索引（单页模式）
+    var animating = false;
+
+    /* ---- 页面内容渲染 ---- */
+    function esc(s) { return String(s); }
+    function renderPage(pg) {
+      var body = '';
+      switch (pg.type) {
+        case 'cover':
+          return '<img class="pg-cov-img" src="assets/pingxingyuan-cover.jpg" alt="《平星原》封面">';
+        case 'title':
+          body = '<p class="pg-t-big">平 星 原</p><p class="pg-t-en">The Poems of Pingxingyuan</p><p class="pg-t-author">池艺 著</p>';
+          break;
+        case 'epigraph':
+          body = '<p class="pg-epigraph">我的眼里有两颗永恒的星星，<br>一颗沉默，一颗放荡</p><p class="pg-epinote">开篇词化自《一束高强光在我眼中留下两颗永恒的星星》</p>';
+          break;
+        case 'colophon':
+          body = '<p class="pg-colophon">收录二〇二一年四月至二〇二六年十一月<br>诗九十七首<br>依诗作日期编次，分六辑<br>二〇二六年十一月编定</p>';
+          break;
+        case 'divider':
+          var parts = pg.vol.split(' ');
+          body = '<p class="pg-vol">' + esc(parts[0]) + '</p><p class="pg-vol-year">' + esc(parts.slice(1).join(' ')) + '</p>';
+          break;
+        case 'poem':
+          body = '<p class="pg-date">' + esc(pg.date) + '</p><p class="pg-title">' + esc(pg.title) + '</p><div class="pg-body">' +
+            pg.lines.map(function (l) {
+              return l === '' ? '<p class="gap"></p>' : '<p>' + esc(l) + '</p>';
+            }).join('') + '</div>';
+          break;
+        case 'end':
+          body = '<p class="pg-orn"></p><p class="pg-epigraph">一颗沉默，一颗放荡</p><p class="pg-epinote" style="margin-top:1.2rem">《平星原》诗九十七首 · 终<br>抚我河山，守我旧书，念我土坡</p>';
+          break;
+      }
+      return '<div class="pcontent' + (pg.type === 'title' || pg.type === 'epigraph' || pg.type === 'colophon' || pg.type === 'divider' || pg.type === 'end' ? ' center' : '') + '">' + body + '</div>';
+    }
+
+    function faceHTML(pg, num) {
+      return '<div class="page-face">' + renderPage(pg) + '<div class="pnum">' + num + ' / ' + TOTAL + '</div></div>';
+    }
+
+    /* ---- 对页模式 ---- */
+    function renderSpread() {
+      var L = 2 * f - 1, R = 2 * f;
+      pl.innerHTML = L >= 0 ? faceHTML(pages[L], L + 1) : '';
+      pr.innerHTML = R < TOTAL ? faceHTML(pages[R], R + 1) : '';
+      pl.style.visibility = L >= 0 ? 'visible' : 'hidden';
+      pr.style.visibility = R < TOTAL ? 'visible' : 'hidden';
+      var curPoem = null;
+      for (var i = Math.max(0, L); i <= Math.min(TOTAL - 1, R); i++) {
+        if (pages[i].type === 'poem') { curPoem = pages[i]; break; }
+      }
+      ind.textContent = '页 ' + Math.min(2 * f, TOTAL) + ' / ' + TOTAL + (curPoem ? ' · 《' + curPoem.title + '》' : '');
+      prevBtn.disabled = f <= 0;
+      nextBtn.disabled = 2 * f >= TOTAL - 1;
+    }
+    function makeLeaf(frontIdx, backIdx, flipped) {
+      var leaf = document.createElement('div');
+      leaf.className = 'leaf' + (flipped ? ' flipped' : '');
+      leaf.innerHTML = '<div class="face front">' + faceHTML(pages[frontIdx], frontIdx + 1) + '</div>' +
+                       '<div class="face back">' + (backIdx >= 0 && backIdx < TOTAL ? faceHTML(pages[backIdx], backIdx + 1) : '') + '</div>';
+      book.appendChild(leaf);
+      return leaf;
+    }
+    function next() {
+      if (singleMode) { if (pp < TOTAL - 1) { pp++; renderSingle(true); } update(); return; }
+      if (animating) return;
+      var R = 2 * f;
+      if (R >= TOTAL) return;
+      animating = true;
+      var leaf = makeLeaf(R, R + 1, false);
+      void leaf.offsetWidth;
+      requestAnimationFrame(function () { leaf.classList.add('flipped'); });
+      setTimeout(function () { leaf.remove(); f++; renderSpread(); animating = false; }, 640);
+    }
+    function prev() {
+      if (singleMode) { if (pp > 0) { pp--; renderSingle(true); } update(); return; }
+      if (animating || f <= 0) return;
+      animating = true;
+      var leaf = makeLeaf(2 * (f - 1), 2 * f - 1, true);
+      void leaf.offsetWidth;
+      requestAnimationFrame(function () { leaf.classList.remove('flipped'); });
+      setTimeout(function () { leaf.remove(); f--; renderSpread(); animating = false; }, 640);
+    }
+
+    /* ---- 单页模式 ---- */
+    function renderSingle(animate) {
+      pl.style.display = 'none';
+      pr.style.display = 'block';
+      pr.style.left = '0';
+      book.style.width = 'var(--pw)';
+      pr.innerHTML = faceHTML(pages[pp], pp + 1);
+      if (animate) {
+        pr.style.animation = 'none';
+        void pr.offsetWidth;
+        pr.style.animation = 'pTurn .5s ease both';
+      }
+      update();
+    }
+    function update() {
+      var p = singleMode ? pp : 2 * f;
+      ind.textContent = '页 ' + (p + 1) + ' / ' + TOTAL;
+      prevBtn.disabled = singleMode ? pp <= 0 : f <= 0;
+      nextBtn.disabled = singleMode ? pp >= TOTAL - 1 : 2 * f >= TOTAL - 1;
+    }
+
+    /* ---- 尺寸 ---- */
+    function layout() {
+      singleMode = window.innerWidth < 1000;
+      var vh = window.innerHeight;
+      var ph = Math.min(singleMode ? vh * 0.66 : vh * 0.74, 600);
+      var pw = Math.round(ph * 0.7);
+      book.style.setProperty('--ph', ph + 'px');
+      book.style.setProperty('--bh', ph + 'px');
+      book.style.setProperty('--pw', pw + 'px');
+      book.style.setProperty('--bw', (singleMode ? pw : pw * 2) + 'px');
+      if (singleMode) { renderSingle(false); }
+      else {
+        pl.style.display = 'block'; pr.style.display = 'block'; pr.style.left = '50%';
+        book.style.transform = 'none';
+        /* 单页→对页切换时对齐张数 */
+        f = Math.min(Math.floor((pp + 1) / 2), Math.ceil(TOTAL / 2));
+        renderSpread();
+      }
+    }
+
+    /* ---- 交互 ---- */
+    prevBtn.addEventListener('click', prev);
+    nextBtn.addEventListener('click', next);
+    book.addEventListener('click', function (e) {
+      var rect = book.getBoundingClientRect();
+      if (e.clientX - rect.left > rect.width / 2) next(); else prev();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { next(); }
+      else if (e.key === 'ArrowLeft') { prev(); }
+    });
+    /* 辑跳转 */
+    var opt = document.createElement('option');
+    opt.value = '0'; opt.textContent = '封面 · 扉页';
+    volJump.appendChild(opt);
+    D.volumes.forEach(function (v) {
+      var o = document.createElement('option');
+      o.value = String(volPageIndex[v]);
+      o.textContent = v;
+      volJump.appendChild(o);
+    });
+    volJump.addEventListener('change', function () {
+      var target = parseInt(volJump.value, 10);
+      if (singleMode) { pp = target; renderSingle(true); }
+      else { pp = target; f = Math.ceil(target / 2); renderSpread(); }
+    });
+
+    /* 初始页：?page=N */
+    var urlP = parseInt(params.get('page'), 10);
+    pp = (!isNaN(urlP) && urlP >= 0 && urlP < TOTAL) ? urlP : 0;
+
+    window.addEventListener('resize', layout);
+    layout();
+    layout();
+  })();
+  </script>
+  <style>@keyframes pTurn { from { opacity: 0; transform: rotateY(-9deg); } to { opacity: 1; transform: none; } }</style>
+</body>
+</html>
