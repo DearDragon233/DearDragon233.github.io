@@ -7,8 +7,8 @@
   var TKEY = 'pref-theme';
 
   var TITLES = {
-    zh: '彭宇程 Yucheng Peng | 生命科学研究者 — AI 虚拟细胞与 AI4bio',
-    en: 'Yucheng Peng | Researcher in the Life Sciences — AI Virtual Cells & AI4bio'
+    zh: '彭宇程 Yucheng Peng | 个人主页',
+    en: 'Yucheng Peng | Personal Website'
   };
   var DESCS = {
     zh: '彭宇程（Yucheng Peng），中国农业大学未来技术学院生物育种科学专业本科生（强基计划，本博贯通培养）。研究兴趣：AI 虚拟细胞（AIVCs）、AI4bio 与机器学习。',

@@ -1,5 +1,5 @@
 /* ============================================================
-   彭宇程个人站 v2.1 — 学术主页（编辑部排版风）
+   彭宇程个人站 v2.1 — 个人主页（编辑部排版风）
    左侧固定个人栏 + 右侧内容列；明暗双主题
    层级由字号、斜体、留白与细线建立，不依赖卡片组件
    ============================================================ */
@@ -273,7 +273,7 @@ html[data-theme="light"] .ico-moon { display: block; }
   font-size: 0.95rem; color: var(--accent);
 }
 .t-lab { font-size: 0.97rem; color: var(--ink); }
-.t-role { font-size: 0.9rem; color: var(--soft); font-style: italic; }
+.t-role { font-size: 0.9rem; color: var(--soft); }
 
 /* ---------- 动态 ---------- */
 .news-list { list-style: none; }
@@ -295,6 +295,7 @@ html[data-theme="light"] .ico-moon { display: block; }
 .news-list li > span:last-child { font-size: 0.95rem; color: var(--ink); }
 
 /* ---------- 科研与作品：条目式排版，无卡片 ---------- */
+.training + .works { margin-top: 1.4rem; border-top: 1px solid var(--line); }
 .works { display: flex; flex-direction: column; }
 .work { padding: 1.4rem 0 1.5rem; }
 .work:first-child { padding-top: 0.2rem; }

@@ -1,12 +1,12 @@
 # deardragon233.github.io
 
-彭宇程（Yucheng Peng）的个人学术主页 — 中英双语、明暗双主题。
+彭宇程（Yucheng Peng）的个人主页 — 中英双语、明暗双主题。
 
 访问地址：<https://deardragon233.github.io>
 
 ## 设计
 
-- 布局参考 [luka-homepage-template](https://github.com/wzsyyh/luka-homepage-template)（左侧固定个人栏 + 右侧内容列），动态流参考学术主页惯用的 News 形式
+- 布局参考 [luka-homepage-template](https://github.com/wzsyyh/luka-homepage-template)（左侧固定个人栏 + 右侧内容列）
 - 明暗双主题：默认暖黑 + 琥珀橙强调，可切纸质浅色；偏好存于 localStorage，支持 `?theme=dark|light`
 - 双语切换：右上角 EN/中 按钮，偏好存于 localStorage，支持 `?lang=zh|en`
 - 字体：标题 EB Garamond + Noto Serif SC；界面微字体使用系统无衬线栈
@@ -24,7 +24,7 @@
 
 ## 修改内容
 
-直接编辑 `index.html` 中对应的 `<span class="lzh">中文</span><span class="len">English</span>` 即可，推送后 GitHub Pages 自动更新。文案依据见项目根目录 `site-copy-academic.md`。
+直接编辑 `index.html` 中对应的 `<span class="lzh">中文</span><span class="len">English</span>` 即可，推送后 GitHub Pages 自动更新。
 
 ## License
 
