@@ -295,6 +295,12 @@ html[data-theme="light"] .ico-moon { display: block; }
 .news-list li > span:last-child { font-size: 0.95rem; color: var(--ink); }
 
 /* ---------- 科研与作品：条目式排版，无卡片 ---------- */
+.competitions .entry { padding: 1rem 0; }
+.entry + .entry { border-top: 1px solid var(--hairline); }
+.entry header { display: flex; align-items: baseline; flex-wrap: wrap; gap: .25rem 1rem; justify-content: space-between; }
+.entry h4 { font-size: 1.05rem; font-weight: 600; line-height: 1.55; }
+.entry-status { font: .82rem/1.6 var(--sans); color: var(--accent); }
+.entry p { margin-top: .55rem; font-size: .96rem; line-height: 1.85; }
 .training + .works { margin-top: 1.4rem; border-top: 1px solid var(--hairline); }
 .works { display: flex; flex-direction: column; }
 .work { padding: 1.4rem 0 1.5rem; }
